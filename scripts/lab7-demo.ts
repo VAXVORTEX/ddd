@@ -25,9 +25,9 @@ const MIGRATION = fileURLToPath(
   new URL('../db/migrations/001_init_cqrs_and_delivery.sql', import.meta.url)
 );
 const CHECK_TIME = new Date('2026-10-01T10:00:00Z');
-const TECHNICIAN = '44444444-4444-4444-4444-444444444444';
-const ORDER_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-const ORDER_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const TECHNICIAN = '7f3a91c4-8b2d-4e19-a640-1c8e5d2f903b';
+const ORDER_A = 'c47a9e12-3b84-4f10-9a21-8d4e6f102b31';
+const ORDER_B = 'f81d4fae-7dec-41d0-a765-00a0c91e6bf6';
 
 function messageFor(
   workOrderId: string,
@@ -90,7 +90,7 @@ async function main(): Promise<void> {
     console.log('=== ЛР № 7: CQRS, Read Model, Projection, Rebuild + PostgreSQL ===\n');
 
     console.log('1) Команда Repair (наряд A): стан + Outbox у одній транзакції.');
-    const messageA = messageFor(ORDER_A, '11111111-1111-4111-8111-111111111111', '66666666-6666-4666-8666-666666666666', 'Замінено підшипник');
+    const messageA = messageFor(ORDER_A, 'e29b41a0-5c11-4d88-9b34-7a1f0e2c8d55', '9a1d7c33-4f20-4b91-8e62-3d5c1a9f0b44', 'Замінено підшипник');
     await commitReport(messageA);
     console.log('   повідомлення:', messageA.MessageId, '| Revision:', messageA.Revision);
 
@@ -119,7 +119,7 @@ async function main(): Promise<void> {
     }
 
     console.log('8) Друга команда (наряд B) доставлена, але ще не спроєктована.');
-    const messageB = messageFor(ORDER_B, '22222222-2222-4222-8222-222222222222', '77777777-7777-4777-8777-777777777777', 'Діагностика завершена');
+    const messageB = messageFor(ORDER_B, 'b54e82f1-6a39-4c72-8d15-2f9a4c6e1b70', 'd18c37a5-9e42-4f61-b308-6e2d9a4c7f12', 'Діагностика завершена');
     await commitReport(messageB);
     const deliveredB = await repeated.deliverPending();
     console.log('   доставлено MessageId:', deliveredB?.MessageId ?? 'немає черги');
@@ -131,7 +131,7 @@ async function main(): Promise<void> {
       `INSERT INTO maintenance_work_queue_read_model
          (work_order_id, revision, status, technician_id, summary, updated_at_utc)
        VALUES ($1, 99, 'BOGUS', $2, 'Сміттєвий рядок', now())`,
-      ['dddddddd-dddd-4ddd-8ddd-dddddddddddd', TECHNICIAN]
+      ['3c6b8e47-2f19-4a83-9d07-5e1f8b2c6a94', TECHNICIAN]
     );
 
     const rebuild = new RebuildWorkQueueProjectionService(new PostgresProjectionRebuildSource(database), store);
